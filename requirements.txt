@@ -1,0 +1,19 @@
+# Smart Traffic Management System (RL + Computer Vision + 3D Web Simulator)
+# Note: The project also includes zero-dependency fallbacks so train.py, evaluate.py,
+# and app.py run immediately even in minimal Python environments.
+
+# Core Scientific & RL Packages
+numpy>=1.24.0
+pandas>=2.0.0
+gymnasium>=0.29.0
+
+# Deep Reinforcement Learning
+torch>=2.0.0
+
+# Computer Vision & Live Video Vehicle Counting
+opencv-python>=4.8.0
+ultralytics>=8.0.0
+
+# Visualization & Report Plotting
+matplotlib>=3.7.0
+seaborn>=0.12.0

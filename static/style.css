@@ -1,0 +1,745 @@
+:root {
+  --hud-bg: rgba(10, 14, 24, 0.84);
+  --hud-border: rgba(255, 255, 255, 0.16);
+  --gta-green: #22c55e;
+  --gta-blue: #38bdf8;
+  --gta-yellow: #facc15;
+  --gta-red: #ef4444;
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #050811;
+  color: var(--text-main);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* Fullscreen 3D World Canvas */
+.game-world-container {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1;
+  cursor: grab;
+}
+
+.game-world-container:active {
+  cursor: grabbing;
+}
+
+.game-world-container canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* TOP BAR */
+.gta-topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 16px;
+  background: linear-gradient(180deg, rgba(5, 8, 17, 0.92) 0%, rgba(5, 8, 17, 0.0) 100%);
+  pointer-events: none;
+}
+
+.gta-logo-box, .gta-cam-toolbar {
+  pointer-events: auto;
+}
+
+.gta-logo-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.gta-emblem {
+  background: linear-gradient(135deg, #16a34a, #0284c7);
+  border: 2px solid #f8fafc;
+  color: #fff;
+  font-weight: 900;
+  font-size: 14px;
+  padding: 5px 9px;
+  border-radius: 6px;
+  letter-spacing: 1px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+}
+
+.gta-logo-box h1 {
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+}
+
+.gta-logo-box p {
+  font-size: 11px;
+  color: #cbd5e1;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+}
+
+.gta-cam-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.sep {
+  width: 1px;
+  height: 18px;
+  background: rgba(255, 255, 255, 0.25);
+  margin: 0 3px;
+}
+
+.gta-btn {
+  background: rgba(15, 23, 42, 0.85);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 5px 10px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: all 0.15s;
+}
+
+.gta-btn:hover, .gta-btn.active {
+  background: #0284c7;
+  border-color: #38bdf8;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.45);
+}
+
+/* TOP-LEFT MISSION & FLEET HUD */
+.gta-topleft-hud {
+  position: fixed;
+  top: 78px;
+  left: 16px;
+  z-index: 15;
+  max-width: 530px;
+  pointer-events: auto;
+}
+
+.mission-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-collapse-sm {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  width: 22px;
+  height: 20px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 900;
+  font-size: 11px;
+  line-height: 1;
+}
+
+.rl-mission-box {
+  background: var(--hud-bg);
+  border: 1px solid var(--hud-border);
+  border-left: 5px solid var(--gta-yellow);
+  border-radius: 8px;
+  padding: 10px 14px;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+}
+
+.mission-tag {
+  font-size: 10px;
+  font-weight: 900;
+  color: var(--gta-yellow);
+  letter-spacing: 1px;
+}
+
+.mission-headline {
+  font-size: 14px;
+  font-weight: 800;
+  color: #fff;
+  margin-top: 2px;
+}
+
+.mission-sub {
+  font-size: 11px;
+  color: #cbd5e1;
+  margin-top: 3px;
+}
+
+.indian-fleet-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 7px;
+}
+
+.fleet-pill {
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #e2e8f0;
+}
+
+.fleet-pill.amb-pill {
+  background: rgba(220, 38, 38, 0.3);
+  border-color: #ef4444;
+  color: #fca5a5;
+}
+
+/* TOP-RIGHT GTA-V STARS & SCORE HUD */
+.gta-topright-hud {
+  position: fixed;
+  top: 60px;
+  right: 365px;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  pointer-events: none;
+}
+
+.gta-stars-row {
+  display: flex;
+  gap: 4px;
+  font-size: 22px;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+}
+
+.gta-stars-row .star {
+  color: rgba(255, 255, 255, 0.22);
+}
+
+.gta-stars-row.wanted-active .star {
+  color: #facc15;
+  animation: flashStar 0.5s infinite alternate;
+}
+
+@keyframes flashStar {
+  from { color: #ef4444; transform: scale(1.05); }
+  to { color: #3b82f6; transform: scale(0.95); }
+}
+
+.gta-money-stat {
+  font-size: 18px;
+  font-weight: 900;
+  color: #22c55e;
+  font-family: 'Segoe UI Black', Impact, sans-serif;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+  letter-spacing: 0.5px;
+}
+
+.gta-phase-pill {
+  background: var(--hud-bg);
+  border: 1px solid var(--hud-border);
+  border-radius: 6px;
+  padding: 5px 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  backdrop-filter: blur(6px);
+}
+
+.p-mode { font-size: 11px; color: var(--gta-blue); font-weight: 800; }
+.p-dir { font-size: 13px; color: var(--gta-green); font-weight: 900; }
+.p-timer { font-size: 16px; color: var(--gta-yellow); font-weight: 900; font-family: monospace; }
+
+.amb-identify-card {
+  background: linear-gradient(90deg, rgba(185, 28, 28, 0.95), rgba(30, 58, 138, 0.95));
+  border: 2px solid #fca5a5;
+  border-radius: 8px;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 340px;
+  box-shadow: 0 0 20px rgba(239, 68, 68, 0.7);
+  animation: pulseBanner 0.6s infinite alternate;
+}
+
+.amb-scanner-icon { font-size: 22px; }
+.amb-id-title { font-size: 12px; font-weight: 900; color: #fff; }
+.amb-id-sub { font-size: 10px; color: #fecaca; }
+
+/* CENTER EMERGENCY BANNER */
+.gta-center-alert {
+  position: fixed;
+  top: 195px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  background: rgba(220, 38, 38, 0.92);
+  border: 2px solid #fff;
+  color: #fff;
+  padding: 7px 20px;
+  border-radius: 6px;
+  font-weight: 900;
+  font-size: 13px;
+  letter-spacing: 0.8px;
+  box-shadow: 0 0 25px rgba(220, 38, 38, 0.8);
+  pointer-events: none;
+}
+
+/* BOTTOM-LEFT GTA-V GPS MINIMAP RADAR */
+.gta-minimap-box {
+  position: fixed;
+  bottom: 190px;
+  left: 16px;
+  z-index: 15;
+  width: 242px;
+  background: rgba(8, 12, 22, 0.9);
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  border-radius: 8px;
+  padding: 5px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+
+.minimap-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  font-family: monospace;
+  color: #34d399;
+  font-weight: 800;
+  margin-bottom: 3px;
+}
+
+.radar-ai-tag {
+  color: #38bdf8;
+}
+
+.gta-health-armor-bar {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 3px;
+  height: 6px;
+  margin-top: 4px;
+}
+
+.bar-green { background: #22c55e; border-radius: 2px; }
+.bar-blue { background: #38bdf8; border-radius: 2px; }
+.bar-yellow { background: #facc15; border-radius: 2px; }
+
+.minimap-street-name {
+  font-size: 10px;
+  font-weight: 800;
+  color: #e2e8f0;
+  margin-top: 4px;
+  text-align: center;
+}
+
+/* RIGHT FLOATING CONTROL DRAWER */
+.gta-right-drawer {
+  position: fixed;
+  top: 58px;
+  right: 14px;
+  z-index: 18;
+  width: 340px;
+  background: var(--hud-bg);
+  border: 1px solid var(--hud-border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+  max-height: calc(100vh - 250px);
+  overflow-y: auto;
+}
+
+.drawer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.drawer-header h2 {
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--gta-blue);
+  letter-spacing: 0.5px;
+}
+
+.btn-collapse {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  border: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 900;
+}
+
+.preset-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.btn-preset {
+  background: rgba(30, 41, 59, 0.9);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 6px;
+  padding: 6px 8px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.btn-preset small {
+  display: block;
+  font-size: 9px;
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+.btn-preset.primary { border-left: 3px solid var(--gta-blue); }
+.btn-preset.danger { border-left: 3px solid var(--gta-red); }
+.btn-preset.warning { border-left: 3px solid var(--gta-yellow); }
+.btn-preset.info { border-left: 3px solid var(--gta-green); }
+
+.controller-switch {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.controller-switch select {
+  background: #090d16;
+  color: #fff;
+  border: 1px solid #334155;
+  padding: 5px 8px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.sim-play-controls {
+  display: flex;
+  gap: 6px;
+}
+
+.btn-action {
+  flex: 1;
+  background: #1e293b;
+  color: #fff;
+  border: 1px solid #475569;
+  padding: 5px 8px;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.btn-action.active {
+  background: #16a34a;
+  border-color: #22c55e;
+}
+
+.priority-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+  margin-bottom: 8px;
+}
+
+.priority-table th {
+  text-align: left;
+  padding: 4px 6px;
+  background: rgba(9, 13, 22, 0.9);
+  color: #94a3b8;
+  font-size: 10px;
+}
+
+.priority-table td {
+  padding: 4px 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.priority-table tr.rank-1 {
+  background: rgba(34, 197, 94, 0.18);
+  font-weight: 800;
+}
+
+.rank-badge {
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 9px;
+  font-weight: 800;
+}
+.rank-badge.r1 { background: #22c55e; color: #052e16; }
+.rank-badge.r2 { background: #38bdf8; color: #082f49; }
+.rank-badge.r3 { background: #facc15; color: #422006; }
+.rank-badge.r4 { background: #64748b; color: #fff; }
+
+.sliders-container {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.dir-control-row {
+  background: rgba(9, 13, 22, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 5px;
+  padding: 4px 8px;
+  display: grid;
+  grid-template-columns: 1.1fr 1.2fr 0.8fr;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+}
+
+.dir-info {
+  display: flex;
+  justify-content: space-between;
+}
+
+.badge-count {
+  color: var(--gta-blue);
+  font-weight: 800;
+}
+
+.amb-toggle {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10px;
+  color: #fca5a5;
+  cursor: pointer;
+  justify-content: flex-end;
+}
+
+/* BOTTOM CCTV CAMERA DOCK (EXPANDABLE & DRAG-RESIZABLE) */
+.gta-cctv-dock {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 22;
+  background: rgba(8, 12, 22, 0.95);
+  border-top: 2px solid rgba(56, 189, 248, 0.45);
+  padding: 0 14px 8px 14px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.75);
+  transition: height 0.2s ease, max-height 0.2s ease;
+}
+
+.cctv-resize-handle {
+  width: 100%;
+  text-align: center;
+  padding: 3px 0;
+  cursor: ns-resize;
+  color: #38bdf8;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.14), transparent);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  margin-bottom: 5px;
+}
+
+.cctv-resize-handle:hover {
+  background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.32), transparent);
+  color: #fff;
+}
+
+.cctv-hint-badge {
+  background: rgba(56, 189, 248, 0.18);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  color: #38bdf8;
+  font-size: 10px;
+  padding: 1px 7px;
+  border-radius: 4px;
+  margin-left: 6px;
+}
+
+.btn-expand-highlight {
+  background: linear-gradient(135deg, #0284c7, #2563eb) !important;
+  border-color: #38bdf8 !important;
+}
+
+.dock-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dock-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: #e2e8f0;
+}
+
+.dock-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.input-stream-sm {
+  background: #111827;
+  color: #e2e8f0;
+  border: 1px solid #334155;
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: 10px;
+  width: 200px;
+  font-family: monospace;
+}
+
+.select-sm {
+  background: #1e293b;
+  color: #fff;
+  border: 1px solid #475569;
+  padding: 4px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+}
+
+.rec-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background: #ef4444;
+  border-radius: 50%;
+  box-shadow: 0 0 6px #ef4444;
+}
+
+.cctv-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+/* EXPANDED 2x2 LARGE HD QUAD VIEW */
+.gta-cctv-dock.expanded-quad .cctv-grid {
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  max-height: 68vh;
+  overflow-y: auto;
+}
+
+.gta-cctv-dock.expanded-quad .cctv-box canvas {
+  height: 235px !important;
+}
+
+/* SINGLE CAMERA FULL HD SPOTLIGHT MODE */
+.cctv-box.spotlight-cam {
+  grid-column: span 2;
+  border-color: #38bdf8 !important;
+  box-shadow: 0 0 22px rgba(56, 189, 248, 0.45);
+}
+
+.cctv-box.spotlight-cam canvas {
+  height: 310px !important;
+}
+
+.cctv-box {
+  background: #050811;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  padding: 5px 7px;
+  cursor: pointer;
+  transition: border-color 0.15s, transform 0.12s;
+}
+
+.cctv-box:hover {
+  border-color: #38bdf8;
+}
+
+.cctv-box.active-green {
+  border-color: #22c55e;
+}
+
+.cctv-box.active-amb {
+  border-color: #ef4444;
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.6);
+}
+
+.cctv-top, .cctv-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.cctv-top-right {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.btn-cam-zoom {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+  padding: 0 5px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.btn-cam-zoom:hover {
+  background: #0284c7;
+}
+
+.cctv-box canvas {
+  width: 100%;
+  height: 105px;
+  border-radius: 4px;
+  margin: 4px 0;
+  display: block;
+  transition: height 0.15s ease;
+}
+
+.cam-signal {
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 9px;
+}
+.cam-signal.GREEN { background: rgba(34, 197, 94, 0.25); color: #4ade80; }
+.cam-signal.RED { background: rgba(239, 68, 68, 0.25); color: #f87171; }
+.cam-signal.BLINKER_YELLOW { background: rgba(250, 204, 21, 0.25); color: #facc15; }

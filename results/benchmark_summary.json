@@ -1,0 +1,179 @@
+{
+  "fixed_time": {
+    "avg_queue": 18.64,
+    "avg_wait_sec": 69.18,
+    "total_cleared": 402
+  },
+  "q_learning": {
+    "avg_queue": 10.1,
+    "avg_wait_sec": 33.38,
+    "total_cleared": 244,
+    "queue_reduction_pct": 45.8,
+    "wait_reduction_pct": 51.8
+  },
+  "dqn": {
+    "avg_queue": 10.16,
+    "avg_wait_sec": 36.01,
+    "total_cleared": 243,
+    "queue_reduction_pct": 45.5,
+    "wait_reduction_pct": 48.0
+  },
+  "problem_statement_verification": {
+    "chosen_action": 0,
+    "chosen_direction": "A",
+    "mode": "RL_DYNAMIC_PRIORITY",
+    "headline": "RL DQN PRIORITY -> Direction A GREEN (34s for 30 vehicles)",
+    "allocated_green_sec": 34,
+    "q_values": {
+      "A": 120.01,
+      "B": 65.55,
+      "C": 89.24,
+      "D": 48.06,
+      "BLINKER": -85.23
+    },
+    "priority_schedule": [
+      {
+        "rank": 1,
+        "direction": "A",
+        "vehicles": 30,
+        "wait_sec": 30.0,
+        "ambulance": false,
+        "q_value": 120.01,
+        "allocated_green_sec": 34
+      },
+      {
+        "rank": 2,
+        "direction": "C",
+        "vehicles": 20,
+        "wait_sec": 25.0,
+        "ambulance": false,
+        "q_value": 89.24,
+        "allocated_green_sec": 26
+      },
+      {
+        "rank": 3,
+        "direction": "B",
+        "vehicles": 10,
+        "wait_sec": 20.0,
+        "ambulance": false,
+        "q_value": 65.55,
+        "allocated_green_sec": 18
+      },
+      {
+        "rank": 4,
+        "direction": "D",
+        "vehicles": 5,
+        "wait_sec": 15.0,
+        "ambulance": false,
+        "q_value": 48.06,
+        "allocated_green_sec": 14
+      }
+    ]
+  },
+  "special_modes_verification": {
+    "ambulance_test": {
+      "chosen_action": 1,
+      "chosen_direction": "B",
+      "mode": "AMBULANCE_PRIORITY",
+      "headline": "EMERGENCY AMBULANCE PRIORITY -> Direction B GREEN (21s)",
+      "allocated_green_sec": 21,
+      "q_values": {
+        "A": 94.64,
+        "B": 166.28,
+        "C": 64.65,
+        "D": 21.38,
+        "BLINKER": -150.04
+      },
+      "priority_schedule": [
+        {
+          "rank": 1,
+          "direction": "B",
+          "vehicles": 14,
+          "wait_sec": 10.0,
+          "ambulance": true,
+          "q_value": 166.28,
+          "allocated_green_sec": 21
+        },
+        {
+          "rank": 2,
+          "direction": "A",
+          "vehicles": 28,
+          "wait_sec": 15.0,
+          "ambulance": false,
+          "q_value": 94.64,
+          "allocated_green_sec": 32
+        },
+        {
+          "rank": 3,
+          "direction": "C",
+          "vehicles": 22,
+          "wait_sec": 12.0,
+          "ambulance": false,
+          "q_value": 64.65,
+          "allocated_green_sec": 28
+        },
+        {
+          "rank": 4,
+          "direction": "D",
+          "vehicles": 8,
+          "wait_sec": 8.0,
+          "ambulance": false,
+          "q_value": 21.38,
+          "allocated_green_sec": 16
+        }
+      ]
+    },
+    "blinker_test": {
+      "chosen_action": 4,
+      "chosen_direction": "BLINKER",
+      "mode": "BLINKER_MODE",
+      "headline": "NIGHT / LOW-TRAFFIC YELLOW BLINKER MODE",
+      "allocated_green_sec": 10,
+      "q_values": {
+        "A": 154.92,
+        "B": 121.03,
+        "C": 146.53,
+        "D": 124.74,
+        "BLINKER": 225.67
+      },
+      "priority_schedule": [
+        {
+          "rank": 1,
+          "direction": "A",
+          "vehicles": 1,
+          "wait_sec": 3.0,
+          "ambulance": false,
+          "q_value": 154.92,
+          "allocated_green_sec": 11
+        },
+        {
+          "rank": 2,
+          "direction": "C",
+          "vehicles": 1,
+          "wait_sec": 2.0,
+          "ambulance": false,
+          "q_value": 146.53,
+          "allocated_green_sec": 11
+        },
+        {
+          "rank": 3,
+          "direction": "D",
+          "vehicles": 0,
+          "wait_sec": 0.0,
+          "ambulance": false,
+          "q_value": 124.74,
+          "allocated_green_sec": 0
+        },
+        {
+          "rank": 4,
+          "direction": "B",
+          "vehicles": 0,
+          "wait_sec": 0.0,
+          "ambulance": false,
+          "q_value": 121.03,
+          "allocated_green_sec": 0
+        }
+      ]
+    }
+  }
+}

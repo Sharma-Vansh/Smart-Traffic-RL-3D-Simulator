@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GTA-V Style 3D Indian Smart Traffic RL Simulator — Scorpio-N, Swift, DTC Bus &amp; 108 Ambulance AI</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Three.js WebGL 3D Engine -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- HLS.js for Public DOT .m3u8 Live Traffic Camera Streams -->
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <!-- TensorFlow.js & COCO-SSD Neural Network for Real-Time Browser Video Vehicle Detection -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.10.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.2/dist/coco-ssd.min.js"></script>
+</head>
+<body>
+  <!-- FULLSCREEN 3D GTA-V GAME CANVAS BACKGROUND -->
+  <div id="threeContainer" class="game-world-container">
+    <canvas id="fallback3DCanvas" class="hidden"></canvas>
+  </div>
+
+  <!-- TOP BAR: Game Title, Camera Views, Weather & AI Vision Toggle -->
+  <header class="gta-topbar">
+    <div class="gta-logo-box">
+      <div class="gta-emblem">IND-RL</div>
+      <div>
+        <h1>INDIAN SMART TRAFFIC AI — 3D REALISTIC JUNCTION</h1>
+        <p>Mahindra Scorpio-N • Maruti Swift • Tata Nexon • DTC Bus • Bajaj Auto • 108 Ambulance AI Detector</p>
+      </div>
+    </div>
+
+    <div class="gta-cam-toolbar">
+      <button id="btnCamOrbit" class="gta-btn active" onclick="setCameraView('orbit')">🎮 GTA Third-Person</button>
+      <button id="btnCamClose" class="gta-btn" onclick="setCameraView('closeup')">🚗 Inspect Indian Cars</button>
+      <button id="btnCamAmb" class="gta-btn" onclick="setCameraView('ambulance')">🚑 Follow 108 Ambulance</button>
+      <button id="btnCamStreet" class="gta-btn" onclick="setCameraView('roadA')">🏎️ Street Driver POV</button>
+      <button id="btnCamTop" class="gta-btn" onclick="setCameraView('top')">🛰️ Top Drone</button>
+      <span class="sep"></span>
+      <button id="btnWeatherDay" class="gta-btn active" onclick="setWeatherMode('day')">☀️ Realistic Day</button>
+      <button id="btnWeatherSunset" class="gta-btn" onclick="setWeatherMode('sunset')">🌅 Golden Sunset</button>
+      <button id="btnWeatherNight" class="gta-btn" onclick="setWeatherMode('night')">🌃 Night Lights</button>
+      <button id="btnWeatherRain" class="gta-btn" onclick="setWeatherMode('rain')">🌧️ Monsoon Rain</button>
+      <span class="sep"></span>
+      <button id="btn3DLabels" class="gta-btn active" onclick="toggle3DVehicleTags()">🎯 3D Car Labels: ON</button>
+      <button id="btnAudio" class="gta-btn" onclick="toggleGameAudio()">🔇 108 Siren</button>
+      <button class="gta-btn" onclick="toggleFullscreenGame()">⛶ Fullscreen</button>
+    </div>
+  </header>
+
+  <!-- TOP-RIGHT: GTA-V WANTED STARS (AMBULANCE IDENTIFICATION) & RL SCORE HUD -->
+  <div class="gta-topright-hud">
+    <div id="gtaStarsRow" class="gta-stars-row">
+      <span class="star" id="st1">★</span>
+      <span class="star" id="st2">★</span>
+      <span class="star" id="st3">★</span>
+      <span class="star" id="st4">★</span>
+      <span class="star" id="st5">★</span>
+    </div>
+    <div class="gta-money-stat">$RL DELAY SAVED: <span id="topImprovement">+51.8%</span></div>
+    <div class="gta-phase-pill">
+      <span id="topModeBadge" class="p-mode">RL DQN PRIORITY</span>
+      <span id="topActiveDir" class="p-dir">ROAD A GREEN</span>
+      <span id="topCountdown" class="p-timer">34s</span>
+    </div>
+    <div id="ambIdentifyCard" class="amb-identify-card hidden">
+      <div class="amb-scanner-icon">🚨</div>
+      <div>
+        <div class="amb-id-title">108 AMBULANCE IDENTIFIED BY AI!</div>
+        <div class="amb-id-sub" id="ambIdentifyText">YOLOv8 Vision locked onto Force Traveller 108 → Signal Green Preemption</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP-LEFT: RL DECISION BANNER & INDIAN VEHICLE BREAKDOWN -->
+  <div class="gta-topleft-hud" id="topLeftHud">
+    <div class="rl-mission-box">
+      <div class="mission-header-row">
+        <div class="mission-tag">LIVE AI SIGNAL CONTROLLER &amp; INDIAN FLEET RECOGNITION</div>
+        <button class="btn-collapse-sm" onclick="toggleTopLeftHud()" title="Minimize / Expand">_</button>
+      </div>
+      <div id="topLeftHudBody">
+        <div class="mission-headline" id="hudDecisionHeadline">
+          RL DQN PRIORITY → Direction A GREEN (34s for 30 waiting vehicles)
+        </div>
+        <div class="mission-sub" id="hudSubtext">
+          Priority Order: #1 A (30) → #2 C (20) → #3 B (10) → #4 D (5)
+        </div>
+        <div class="indian-fleet-pills">
+          <span class="fleet-pill" onclick="focusSpecificBrand('scorpio')" style="cursor:pointer">🚙 Zoom: Scorpio-N</span>
+          <span class="fleet-pill" onclick="focusSpecificBrand('swift')" style="cursor:pointer">🚗 Zoom: Maruti Swift</span>
+          <span class="fleet-pill" onclick="focusSpecificBrand('dtc_bus')" style="cursor:pointer">🚌 Zoom: Tata DTC Bus</span>
+          <span class="fleet-pill" onclick="focusSpecificBrand('auto')" style="cursor:pointer">🛺 Zoom: Bajaj Auto</span>
+          <span class="fleet-pill amb-pill" onclick="triggerInstantAmbulanceDetection('B')" style="cursor:pointer">🚑 Detect 108 Ambulance Now</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EMERGENCY / BLINKER CENTER FLASH BANNER -->
+  <div id="alertBanner" class="gta-center-alert hidden">
+    <span id="alertText">🚨 AI VISION IDENTIFIED 108 AMBULANCE — GREEN CORRIDOR ACTIVATED!</span>
+  </div>
+
+  <!-- BOTTOM-LEFT: GTA-V RECTANGULAR GPS MINIMAP RADAR -->
+  <div class="gta-minimap-box">
+    <div class="minimap-header">
+      <span id="fpsCounter">60</span> FPS • GPS TRAFFIC RADAR
+      <span id="aiDetectorBadge" class="radar-ai-tag">YOLOv8 + PIXEL AI</span>
+    </div>
+    <canvas id="radarCanvas" width="230" height="145"></canvas>
+    <div class="gta-health-armor-bar">
+      <div class="bar-green" title="Intersection Throughput Efficiency"></div>
+      <div class="bar-blue" title="RL Neural Confidence"></div>
+      <div class="bar-yellow" title="Signal Timer Remaining" id="gtaTimerBar"></div>
+    </div>
+    <div class="minimap-street-name" id="radarStreetLabel">📍 MG ROAD CHOWK (NH-48 • AIIMS CORRIDOR)</div>
+  </div>
+
+  <!-- RIGHT FLOATING CONTROL PANEL -->
+  <aside class="gta-right-drawer" id="rightControlDrawer">
+    <div class="drawer-header">
+      <h2>⚡ RL TRAFFIC &amp; 108 AMBULANCE AI</h2>
+      <button class="btn-collapse" onclick="toggleRightDrawer()">_</button>
+    </div>
+
+    <div class="drawer-body" id="drawerBody">
+      <!-- 1. One-Click Scenario Presets -->
+      <div class="preset-grid">
+        <button class="btn-preset primary" onclick="loadPreset('problem_statement')">
+          📌 Problem Statement<br />
+          <small>A=30, B=10, C=20, D=5</small>
+        </button>
+        <button class="btn-preset danger" onclick="triggerInstantAmbulanceDetection('B')">
+          🚨 Detect 108 Ambulance<br />
+          <small>Auto-Lock &amp; Green Override</small>
+        </button>
+        <button class="btn-preset warning" onclick="loadPreset('night_blinker')">
+          🌙 Night Yellow Blinker<br />
+          <small>Low traffic (A=1, B=0, C=1, D=0)</small>
+        </button>
+        <button class="btn-preset info" onclick="stepRLCycle()">
+          ⏭️ Next RL Signal Phase<br />
+          <small>Switch to next priority road</small>
+        </button>
+      </div>
+
+      <!-- Algorithm Switch -->
+      <div class="controller-switch">
+        <select id="algoSelect" onchange="changeControlMode(this.value)">
+          <option value="dqn">🧠 Deep Q-Network (DQN) + 108 Ambulance AI</option>
+          <option value="qlearning">📊 Tabular Q-Learning Agent</option>
+          <option value="fixed">⏱️ Present Fixed Timer (30s each: A, B, C, D)</option>
+          <option value="blinker">🟡 Force Night Yellow Blinker Mode</option>
+        </select>
+        <div class="sim-play-controls">
+          <button id="btnAutoCycle" class="btn-action active" onclick="toggleAutoCycle()">⏸️ Auto-Cycle: ON</button>
+          <button id="btnAutoAmb" class="btn-action active" onclick="toggleAutoAmbulanceSpawn()">🚑 Auto-Ambulance: ON</button>
+        </div>
+      </div>
+
+      <!-- 2. Priority Table -->
+      <table class="priority-table">
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Road</th>
+            <th>Count</th>
+            <th>Fixed</th>
+            <th>RL Timer</th>
+            <th>Q-Val</th>
+          </tr>
+        </thead>
+        <tbody id="priorityTableBody"></tbody>
+      </table>
+
+      <!-- 3. Sliders & Ambulance Toggles for A, B, C, D -->
+      <div class="sliders-container">
+        <div class="dir-control-row">
+          <div class="dir-info"><strong>Road A (North)</strong><span class="badge-count" id="lblCountA">30</span></div>
+          <input type="range" id="sliderA" min="0" max="40" value="30" oninput="onSliderChange()" />
+          <label class="amb-toggle"><input type="checkbox" id="chkAmbA" onchange="onSliderChange()" /><span>🚑 108</span></label>
+        </div>
+        <div class="dir-control-row">
+          <div class="dir-info"><strong>Road B (East)</strong><span class="badge-count" id="lblCountB">10</span></div>
+          <input type="range" id="sliderB" min="0" max="40" value="10" oninput="onSliderChange()" />
+          <label class="amb-toggle"><input type="checkbox" id="chkAmbB" onchange="onSliderChange()" /><span>🚑 108</span></label>
+        </div>
+        <div class="dir-control-row">
+          <div class="dir-info"><strong>Road C (South)</strong><span class="badge-count" id="lblCountC">20</span></div>
+          <input type="range" id="sliderC" min="0" max="40" value="20" oninput="onSliderChange()" />
+          <label class="amb-toggle"><input type="checkbox" id="chkAmbC" onchange="onSliderChange()" /><span>🚑 108</span></label>
+        </div>
+        <div class="dir-control-row">
+          <div class="dir-info"><strong>Road D (West)</strong><span class="badge-count" id="lblCountD">5</span></div>
+          <input type="range" id="sliderD" min="0" max="40" value="5" oninput="onSliderChange()" />
+          <label class="amb-toggle"><input type="checkbox" id="chkAmbD" onchange="onSliderChange()" /><span>🚑 108</span></label>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- BOTTOM DOCK: 4 LIVE SIGNAL CCTV CAMERA FEEDS (EXPANDABLE & RESIZABLE) -->
+  <section class="gta-cctv-dock" id="cctvDock">
+    <!-- Drag-to-Resize Handle Bar -->
+    <div class="cctv-resize-handle" id="cctvResizeHandle" title="Drag up/down to resize CCTV panel or double-click to expand">
+      <span class="handle-grip">═══ 🔼 DRAG OR CLICK TO EXPAND LIVE CCTV CAMERAS 🔼 ═══</span>
+    </div>
+
+    <div class="dock-header">
+      <div class="dock-title">
+        <span class="rec-dot"></span>
+        <strong>LIVE SIGNAL CCTV CAMERAS (YOLOv8 + RGB PIXEL 108 AMBULANCE DETECTOR)</strong>
+        <span class="cctv-hint-badge">Click any camera to zoom full HD</span>
+      </div>
+      <div class="dock-actions">
+        <input type="text" id="customStreamUrl" class="input-stream-sm" placeholder="Custom .m3u8 / .mp4 stream URL..." value="https://raw.githubusercontent.com/intel-iot-devkit/sample-videos/master/car-detection.mp4" />
+        <button class="gta-btn" onclick="connectCustomStreamUrl()">🔗 Connect URL</button>
+        <button class="gta-btn" onclick="startUserWebcam()">📹 Live Webcam</button>
+        <select id="uploadDirSelect" class="select-sm">
+          <option value="A">CAM-A (North)</option>
+          <option value="B" selected>CAM-B (East)</option>
+          <option value="C">CAM-C (South)</option>
+          <option value="D">CAM-D (West)</option>
+        </select>
+        <label for="videoFileInput" class="gta-btn active">📂 Upload Any Car/Ambulance Photo or Video</label>
+        <input type="file" id="videoFileInput" accept="image/*,video/*" style="display:none" onchange="handleFrameUpload(event)" />
+        <button id="btnExpandCCTV" class="gta-btn btn-expand-highlight" onclick="toggleExpandCCTVSize()">🔼 Expand CCTV (2×2 HD)</button>
+        <button class="gta-btn" onclick="toggleCCTVDock()">▼ Minimize</button>
+      </div>
+    </div>
+
+    <div style="display:none;">
+      <video id="liveVideoA" crossorigin="anonymous" muted loop playsinline autoplay></video>
+      <video id="liveVideoB" crossorigin="anonymous" muted loop playsinline autoplay></video>
+      <video id="liveVideoC" crossorigin="anonymous" muted loop playsinline autoplay></video>
+      <video id="liveVideoD" crossorigin="anonymous" muted loop playsinline autoplay></video>
+    </div>
+
+    <div class="cctv-grid" id="cctvGridBody">
+      <div class="cctv-box" id="cctvBoxA" onclick="toggleSpotlightCamera('A')" title="Click to toggle Full HD view for CAM-A">
+        <div class="cctv-top">
+          <span>🎥 CAM-A (North Road)</span>
+          <div class="cctv-top-right">
+            <span class="cam-signal" id="camSigA">GREEN</span>
+            <button class="btn-cam-zoom" onclick="event.stopPropagation(); toggleSpotlightCamera('A')">⛶</button>
+          </div>
+        </div>
+        <canvas id="camCanvasA" width="480" height="250"></canvas>
+        <div class="cctv-bottom"><span>Count: <strong id="camCountA">30</strong> vehicles</span><span>RL Timer: <strong id="camGreenA">34s</strong></span></div>
+      </div>
+
+      <div class="cctv-box" id="cctvBoxB" onclick="toggleSpotlightCamera('B')" title="Click to toggle Full HD view for CAM-B">
+        <div class="cctv-top">
+          <span>🎥 CAM-B (East Road)</span>
+          <div class="cctv-top-right">
+            <span class="cam-signal" id="camSigB">RED</span>
+            <button class="btn-cam-zoom" onclick="event.stopPropagation(); toggleSpotlightCamera('B')">⛶</button>
+          </div>
+        </div>
+        <canvas id="camCanvasB" width="480" height="250"></canvas>
+        <div class="cctv-bottom"><span>Count: <strong id="camCountB">10</strong> vehicles</span><span>RL Timer: <strong id="camGreenB">18s</strong></span></div>
+      </div>
+
+      <div class="cctv-box" id="cctvBoxC" onclick="toggleSpotlightCamera('C')" title="Click to toggle Full HD view for CAM-C">
+        <div class="cctv-top">
+          <span>🎥 CAM-C (South Road)</span>
+          <div class="cctv-top-right">
+            <span class="cam-signal" id="camSigC">RED</span>
+            <button class="btn-cam-zoom" onclick="event.stopPropagation(); toggleSpotlightCamera('C')">⛶</button>
+          </div>
+        </div>
+        <canvas id="camCanvasC" width="480" height="250"></canvas>
+        <div class="cctv-bottom"><span>Count: <strong id="camCountC">20</strong> vehicles</span><span>RL Timer: <strong id="camGreenC">26s</strong></span></div>
+      </div>
+
+      <div class="cctv-box" id="cctvBoxD" onclick="toggleSpotlightCamera('D')" title="Click to toggle Full HD view for CAM-D">
+        <div class="cctv-top">
+          <span>🎥 CAM-D (West Road)</span>
+          <div class="cctv-top-right">
+            <span class="cam-signal" id="camSigD">RED</span>
+            <button class="btn-cam-zoom" onclick="event.stopPropagation(); toggleSpotlightCamera('D')">⛶</button>
+          </div>
+        </div>
+        <canvas id="camCanvasD" width="480" height="250"></canvas>
+        <div class="cctv-bottom"><span>Count: <strong id="camCountD">5</strong> vehicles</span><span>RL Timer: <strong id="camGreenD">14s</strong></span></div>
+      </div>
+    </div>
+  </section>
+
+  <script src="app3d.js"></script>
+</body>
+</html>
