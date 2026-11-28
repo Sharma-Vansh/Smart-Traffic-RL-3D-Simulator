@@ -1,226 +1,413 @@
-# 🚦 Smart-Traffic-RL-3D-Simulator
-### Reinforcement Learning (DQN & Tabular Q-Learning) • Live Computer Vision (YOLOv8 / COCO-SSD) • 108 Ambulance Priority • Night Blinker Mode • 3D Indian Junction Digital Twin
+::: {align="center"}
+# 🚦 Smart Traffic RL --- 3D Simulator
 
-![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python&logoColor=white)
-![Deep RL](https://img.shields.io/badge/Reinforcement_Learning-DQN_%26_Q--Learning-10b981)
-![Computer Vision](https://img.shields.io/badge/Computer_Vision-YOLOv8_%7C_OpenCV_%7C_COCO--SSD-38bdf8)
-![3D Engine](https://img.shields.io/badge/3D_Simulation-Three.js_WebGL-f59e0b?logo=threedotjs&logoColor=white)
-![Institution](https://img.shields.io/badge/Institution-ITM_University_Gwalior-ef4444)
+### An AI-powered traffic signal system that thinks, learns, and gives emergency vehicles the green light.
 
-An end-to-end **AI & Reinforcement Learning-Based Smart Traffic Management System** designed for a 4-way urban intersection (**Directions A, B, C, and D**). The system replaces rigid 30-second fixed timers with real-time camera vehicle counting, **Deep Q-Network (DQN)** dynamic signal scheduling, **108 Emergency Ambulance Preemption**, **Automatic Night Yellow-Blinker Mode**, and an interactive **3D Indian Road Junction Simulator** built with Three.js.
+**Deep Reinforcement Learning · Computer Vision · 3D Digital Twin ·
+Indian Road Junction**
 
----
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Reinforcement
+Learning](https://img.shields.io/badge/AI-Reinforcement_Learning-16A34A?style=for-the-badge)
+![Computer
+Vision](https://img.shields.io/badge/Vision-YOLOv8%20%7C%20COCO--SSD-0EA5E9?style=for-the-badge)
+![3D](https://img.shields.io/badge/3D-Three.js%20%7C%20WebGL-F59E0B?style=for-the-badge&logo=threedotjs&logoColor=white)
 
-## 📌 1. Problem Statement & Proposed Solution
+**Built at ITM University, Gwalior**
+:::👋 Welcome!
+What if traffic lights could understand traffic instead of blindly
+following a timer?
 
-At present, traditional road junctions with four directions (**A, B, C, and D**) operate on a **fixed timer** set equally for every direction (e.g., `A = 30 sec, B = 30 sec, C = 30 sec, D = 30 sec`), or switch manually to a yellow blinker mode at night.
+Smart Traffic RL 3D Simulator is an AI-based smart traffic
+management project for a four-way Indian road junction. Instead of
+giving every road the same 30 seconds of green light, the system uses
+vehicle counts, waiting time, and reinforcement learning to decide which
+direction should move next.
 
-| Direction | Present Fixed Timer | Vehicles Waiting (Example) | RL Smart Priority Order | RL Dynamic Green Timer | RL Q-Value |
-| :---: | :---: | :---: | :---: | :---: | :---: |
-| **Direction A (North)** | 30 sec | **30 vehicles** | **#1 (1st Green)** | **34 sec** | `120.01` |
-| **Direction B (East)** | 30 sec | **10 vehicles** | **#3 (3rd Green)** | **18 sec** | `65.55` |
-| **Direction C (South)** | 30 sec | **20 vehicles** | **#2 (2nd Green)** | **26 sec** | `89.24` |
-| **Direction D (West)** | 30 sec | **5 vehicles** | **#4 (4th Green)** | **14 sec** | `48.06` |
+It also includes an emergency priority mechanism for 108 ambulances,
+an automatic low-traffic yellow-blinker mode, and an interactive 3D
+junction where you can explore the system.
+🚨 The big idea: less unnecessary waiting, smarter signal
+decisions, and priority for emergency vehicles.
 
-### Core Limitations of Present Fixed-Time Signals:
-1. **Equal Green Time to Unequal Traffic:** Direction D with only 5 vehicles wastes 30 seconds of green light while 30 vehicles on Direction A and 20 vehicles on Direction C sit idling.
-2. **Delayed Emergency Response:** An emergency **108 Ambulance** approaching on any lane is forced to wait behind red signals until the fixed rotation reaches its lane.
-3. **Rigid Low-Traffic Operation:** Fixed timers do not dynamically transition into and out of **Yellow Blinker Mode** based on real-time camera counts.
-
-### Our AI Solution:
-- **Live Camera Vehicle Counting:** Signal-mounted CCTV feeds (`CAM-A, CAM-B, CAM-C, CAM-D`) capture live video frames and count waiting vehicles on each approach road.
-- **Reinforcement Learning Signal Optimization:** Our **Deep Q-Network (DQN)** and **Tabular Q-Learning** agents observe vehicle counts and waiting delays across all 4 approaches, grant priority to high-density roads, and allocate a **Dynamic Green Duration** ($10\text{s} - 35\text{s}$).
-- **🚨 108 Emergency Ambulance Preemption:** Whenever our hybrid **YOLOv8 / COCO-SSD + RGB Pixel Signature Classifier** identifies a **108 Emergency Ambulance** on any line (`A, B, C, or D`), the controller immediately preempts normal scheduling and opens a **Green Corridor**.
-- **🌙 Automatic Night Yellow-Blinker Mode:** When total waiting vehicles across all 4 directions drop to $\le 2$ (night / ultra-low traffic), all four traffic lights automatically switch to **Yellow Blinker Mode**.
-- **🎮 3D Indian Junction Digital Twin:** Visualized in a full-screen 3D WebGL environment featuring authentic 3D lofted Indian vehicles (**Mahindra Scorpio-N**, **Maruti Suzuki Swift**, **Tata Nexon.ev**, **Tata Marcopolo DTC City Bus**, **Bajaj RE Auto-Rickshaw**, and **108 Force Traveller Ambulance**).
-
----
-
-## 📊 2. Visual Performance & Benchmark Charts
-
-### A. Problem Statement Verification (`A=30, B=10, C=20, D=5`)
-![Problem Statement Priority Chart](results/problem_statement_priority_chart.svg)
-
-### B. Average Vehicle Waiting Time Comparison (`-51.8% Delay Reduction`)
-![Waiting Time Comparison](results/waiting_time_comparison.svg)
-
-### C. Total Waiting Queue Length Comparison (`-45.8% Queue Reduction`)
-![Queue Length Comparison](results/queue_length_comparison.svg)
-
-### D. Deep Q-Network (DQN) 60-Episode Training Convergence
-![DQN Training Reward Curve](results/dqn_training_reward_curve.svg)
-
----
-
-## 🔄 3. System Architecture & Workflow Pipeline
-
-```text
-+-----------------------------------------------------------------------------------+
-| 1. LIVE CCTV CAMERA FEEDS (CAM-A, CAM-B, CAM-C, CAM-D)                            |
-|    - Public Highway/Intersection Live Streams (.mp4 / Caltrans DOT .m3u8 HLS)     |
-|    - Live WebRTC Laptop/Mobile Webcam & Custom Photo/Video Frame Upload           |
-+-----------------------------------------------------------------------------------+
-                                         │
-                                         ▼
-+-----------------------------------------------------------------------------------+
-| 2. COMPUTER VISION & DEEP LEARNING DETECTOR (src/vision_counter.py & app3d.js)    |
-|    - Ultralytics YOLOv8 / TensorFlow.js COCO-SSD detects vehicles per lane        |
-|    - RGB Pixel Signature Classifier detects 108 Emergency Ambulance (White+Red)   |
-|    - Outputs: Queues [q_A, q_B, q_C, q_D] & Ambulance Flags [amb_A..amb_D]        |
-+-----------------------------------------------------------------------------------+
-                                         │
-                                         ▼
-+-----------------------------------------------------------------------------------+
-| 3. REINFORCEMENT LEARNING CONTROLLER (src/dqn_agent.py & src/q_learning_agent.py) |
-|    - 13-D State Vector: S_t = [q_A..D, w_A..D, amb_A..D, active_phase]            |
-|    - Safety Layer 1: If 108 Ambulance present -> Immediate Green Override!        |
-|    - Safety Layer 2: If total vehicles <= 2   -> All-4 Yellow Blinker Mode!       |
-|    - RL Policy: DQN (13 -> 48 -> 48 -> 5) selects optimal direction & duration:   |
-|      T_green(d) = clip(10 + 0.8 * q_d, 10 sec, 35 sec)                            |
-+-----------------------------------------------------------------------------------+
-                                         │
-                                         ▼
-+-----------------------------------------------------------------------------------+
-| 4. 3D INDIAN JUNCTION SIMULATOR (Three.js WebGL — static/index.html & app3d.js)   |
-|    - 3D Sculpted Fleet: Scorpio-N, Swift, Nexon.ev, DTC Bus, Auto & 108 Ambulance |
-|    - Overhead Signal Gantries, 3D AI Target-Lock Scanner Box & Expandable CCTV UI |
-+-----------------------------------------------------------------------------------+
+🎮 Explore the project
+The project includes a browser-based 3D simulator and an optional Python
+backend for model training, evaluation, and API-based operation.
+- Four-way junction: Directions A (North), B (East), C (South),
+  and D (West).
+- Live vehicle analysis: camera inputs can be processed to
+  estimate vehicle queues.
+- AI signal decisions: DQN and Tabular Q-Learning choose signal
+  actions.
+- 108 ambulance priority: emergency detection can override normal
+  signal scheduling.
+- Night / low-traffic mode: switches all four signals to yellow
+  blinking when the total vehicle count is 2 or fewer.
+- 3D Indian vehicle fleet: includes cars, a city bus, an
+  auto-rickshaw, and an ambulance.
+- Traffic scenarios: the simulator supports different traffic and
+  environment conditions.
+🧠 How does it work?
+```mermaid
+flowchart TD
+    A["📷 Camera Feeds<br/>CAM-A · CAM-B · CAM-C · CAM-D"] --> B["🚗 Computer Vision<br/>YOLOv8 · COCO-SSD · OpenCV"]
+    B --> C["📊 Traffic State<br/>Vehicle queues · Waiting time · Ambulance flags"]
+    C --> D{"🛡️ Safety checks"}
+    D -->|"108 ambulance detected"| E["🚨 Emergency green priority"]
+    D -->|"Total vehicles ≤ 2"| F["🌙 All-way yellow blinker"]
+    D -->|"Normal traffic"| G["🤖 RL Controller<br/>DQN / Q-Learning"]
+    E --> H["🚦 Signal decision"]
+    F --> H
+    G --> H
+    H --> I["🌆 Three.js 3D Junction<br/>Visualisation & monitoring"]
 ```
+The decision process
+1. Observe: camera processing provides queue estimates for all four
+   approaches.
+2. Build the state: the controller uses vehicle counts, waiting
+   times, ambulance flags, and the active signal phase.
+3. Check safety rules: ambulance priority and low-traffic blinker
+   conditions are handled before normal scheduling.
+4. Choose an action: the RL agent selects a direction or
+   yellow-blinker mode.
+5. Visualise: the 3D junction displays the signal and traffic
+   scenario.
+📸 Project visuals
+The following charts are generated by the project's plot_results.py
+script. They are displayed directly from the repository's results/
+folder.
+1. Traffic priority example
 
----
+2. Average waiting time comparison
 
-## 🛠️ 4. Technical Stack & AI/ML/DL Architecture Split
+3. Queue length comparison
 
-| Component Layer | Portion (%) | Technologies & Frameworks Used | Role in Project |
-| :--- | :---: | :--- | :--- |
-| **Deep Learning (DL) & Deep RL** | **45%** | **PyTorch (`torch.nn`)**, **3-Layer MLP (`DQNAgent`)**, **Ultralytics YOLOv8**, **TensorFlow.js (`COCO-SSD`)** | Approximates action-value function $Q(s, a; \theta)$ with Experience Replay & Target Network; performs real-time neural object detection on camera frames. |
-| **Machine Learning (ML) & Classical RL** | **30%** | **Tabular Q-Learning**, **Custom Gymnasium MDP (`TrafficJunctionEnv`)**, **RGB Pixel Classifier** | Discretizes queue density into priority bins, applies Bellman tabular updates, computes multi-objective rewards, and classifies ambulance color signatures. |
-| **3D Digital Twin & Web Engineering** | **25%** | **Three.js (`r128` WebGL)**, **JavaScript ES6**, **HLS.js**, **WebRTC**, **Python `ThreadingHTTPServer`** | Renders 60 FPS 3D lofted Indian vehicles, dynamic weather (`Day/Sunset/Night/Rain`), expandable 4-camera CCTV control dock, and REST API endpoints. |
+4. DQN training progress
 
----
+Tip: For the best GitHub presentation, add a few screenshots or a
+short GIF of the running 3D simulator to a docs/images/ folder and
+embed them here. The repository description and visuals should make it
+easy for visitors to understand the project in a few seconds.
 
-## 📂 5. Project Directory & Detailed File-by-File Guide
+📈 Benchmark results
+The project report records a 50-decision-cycle comparison starting from
+the example traffic state A = 30, B = 10, C = 20, D = 5.
+  Metric                 Fixed-time Tabular Q-Learning                DQN
+controller                    
+  Average            18.64 vehicles 10.10 vehicles     10.16 vehicles
+waiting queue                                        
 
-```text
+  Average             69.18 seconds  33.38 seconds      36.01 seconds
+waiting delay                                        
+
+  108 ambulance     Up to 90-second Immediate override Immediate override
+priority               cycle wait                    
+Low-traffic      Fixed-time stops     Yellow blinker     Yellow blinker
+mode
+Reported improvements against the fixed-time baseline:
+- 45.8% lower average waiting queue with Tabular Q-Learning.
+- 51.8% lower average waiting delay with Tabular Q-Learning.
+- Emergency preemption is designed to bypass the normal signal
+  rotation.
+These are the project's reported simulation benchmark results, not a
+claim of measured real-world road performance.
+🧪 Example: why dynamic signals matter
+Consider this sample traffic count:
+
+  Approach   Direction     Waiting vehicles   Example RL green time
+  A          North                       30                  34 sec
+B          East                        10                  18 sec
+C          South                       20                  26 sec
+D          West                         5                  14 sec
+
+A fixed-time system gives every direction 30 seconds. The RL-based
+example instead assigns different green durations based on traffic
+demand.
+
+The project documents the dynamic green-time rule as:
+0.8q_d, 10, 35) \]
+
+where (q_d) is the vehicle count for the selected direction.
+
+------------------------------------------------------------------------
+
+## 🧰 Technology stack
+
+  -----------------------------------------------------------------------
+  Area                    Tools / technologies    Purpose
+  ----------------------- ----------------------- -----------------------
+  Programming             Python 3.10+,           Backend, training, and
+                          JavaScript ES6          browser simulator
+
+  Deep Reinforcement      PyTorch, DQN,           Learns action values
+  Learning                experience replay,      from traffic states
+                          target network          
+
+  Classical Reinforcement Tabular Q-Learning,     Learns a discrete
+  Learning                custom Gymnasium-style  signal policy
+                          environment             
+
+  Computer Vision         YOLOv8, OpenCV,         Vehicle and
+                          TensorFlow.js COCO-SSD  emergency-vehicle
+                                                  analysis
+
+  3D visualisation        Three.js, WebGL         Interactive 3D junction
+
+  Video input             WebRTC, HLS.js          Webcam and stream input
+                                                  support
+
+  API / server            Python                  Serves the simulator
+                          `ThreadingHTTPServer`   and API endpoints
+
+  Data and results        CSV, JSON, SVG          Dataset, model outputs,
+                                                  metrics, and charts
+  -----------------------------------------------------------------------
+
+------------------------------------------------------------------------
+
+## 🗂️ Project structure
+
+``` text
 Smart-Traffic-RL-3D-Simulator/
 │
-├── README.md                                  # Master GitHub documentation (This file)
-├── PRD.md                                     # Product Requirement Document & mathematical specs
-├── VIVA_GUIDE.md                              # Simple Hinglish file-by-file & Viva preparation guide
-├── requirements.txt                           # Python package dependencies
+├── README.md
+├── PRD.md
+├── VIVA_GUIDE.md
+├── requirements.txt
 │
-├── src/                                       # CORE AI, RL & COMPUTER VISION MODULES
-│   ├── __init__.py                            # Package initializer
-│   ├── traffic_env.py                         # 4-Direction (A, B, C, D) Markov Decision Process (MDP) Environment
-│   ├── dqn_agent.py                           # Deep Q-Network (DQN) Agent, Replay Buffer & Safety Preemption Layer
-│   ├── q_learning_agent.py                    # Classical Tabular Q-Learning Agent (Discrete Q-Table)
-│   ├── baseline.py                            # Present System Fixed-Time Controller (30s per direction)
-│   └── vision_counter.py                      # Live Stream & Camera Frame Vehicle/Ambulance Counter (YOLOv8/OpenCV)
+├── src/
+│   ├── traffic_env.py
+│   ├── dqn_agent.py
+│   ├── q_learning_agent.py
+│   ├── baseline.py
+│   └── vision_counter.py
 │
-├── train.py                                   # Training pipeline for DQN & Tabular Q-Learning (60 episodes)
-├── evaluate.py                                # Evaluates [A=30,B=10,C=20,D=5], Ambulance, Blinker & 50-step Benchmark
-├── plot_results.py                            # Generates publication-quality SVG/PNG charts in results/
-├── app.py                                     # Python REST API & Web Server hosting the 3D Simulator
+├── train.py
+├── evaluate.py
+├── plot_results.py
+├── app.py
 │
-├── static/                                    # 3D INDIAN JUNCTION SIMULATOR & EXPANDABLE CCTV DASHBOARD
-│   ├── index.html                             # Main 3D Viewport, GTA-Style HUD, Expandable 4-Camera Dock & Controls
-│   ├── style.css                              # Responsive HUD overlays, 2x2 HD CCTV grid & animations
-│   └── app3d.js                               # Three.js 3D Lofted Indian Vehicles, Pixel+COCO-SSD AI & Car Physics
+├── static/
+│   ├── index.html
+│   ├── style.css
+│   └── app3d.js
 │
-├── data/                                      # DATASET & SAMPLE CAMERA FRAMES
-│   ├── traffic_junction_dataset.csv           # 200 recorded 4-camera traffic frames & optimal RL signal decisions
-│   └── sample_cctv_frames/                    # 5 sample CCTV frames for testing image upload & ambulance detection
+├── data/
+│   ├── traffic_junction_dataset.csv
+│   └── sample_cctv_frames/
 │
-└── results/                                   # TRAINED WEIGHTS, LOGS & BENCHMARK CHARTS
-    ├── dqn_model.json                         # Trained Deep Q-Network weights
-    ├── q_table.json                           # Trained Tabular Q-Learning lookup table
-    ├── dqn_training_metrics.csv               # Episode-by-episode DQN training metrics
-    ├── qlearning_training_metrics.csv         # Episode-by-episode Q-Learning training metrics
-    ├── dqn_eval_comparison.csv                # Step-by-step evaluation comparison log
-    ├── benchmark_summary.json                 # Summary JSON of all benchmark experiments
-    └── *.svg                                  # Generated performance comparison graphs
+└── results/
+    ├── dqn_model.json
+    ├── q_table.json
+    ├── dqn_training_metrics.csv
+    ├── qlearning_training_metrics.csv
+    ├── dqn_eval_comparison.csv
+    ├── benchmark_summary.json
+    └── *.svg
 ```
 
-### Detailed File Descriptions:
+### Key files at a glance
 
-1. **[`src/traffic_env.py`](file:///c:/Users/ASUS/Desktop/Machience%20learning%20project/src/traffic_env.py)**
-   - Implements `TrafficJunctionEnv`, modeling the 4 approach roads (`A, B, C, D`).
-   - **State Space ($\mathcal{S} \in \mathbb{R}^{13}$):** Normalized vehicle counts $[q_A, q_B, q_C, q_D]$, normalized waiting times $[w_A, w_B, w_C, w_D]$, binary ambulance flags $[\text{amb}_A, \text{amb}_B, \text{amb}_C, \text{amb}_D]$, and active signal phase.
-   - **Action Space ($\mathcal{A} = \{0, 1, 2, 3, 4\}$):** `0..3` grant Green to Direction `A..D` with dynamic duration $T_{\text{green}}(d) = \text{clip}(10 + 0.8 \cdot q_d, 10\text{s}, 35\text{s})$; `4` activates **All-4 Yellow Blinker Mode**.
-   - **Reward Function ($\mathcal{R}$):** Rewards vehicle throughput (`+2.2/car`), highest-pressure queue selection (`+18`), ambulance preemption (`+65`), and low-traffic blinker operation (`+35`), while penalizing queue accumulation, waiting delay, and red-light ambulance delays (`-100`).
+  -----------------------------------------------------------------------
+  File                                What it does
+  ----------------------------------- -----------------------------------
+  `src/traffic_env.py`                Defines the four-direction traffic
+                                      environment, state, actions, and
+                                      reward logic
 
-2. **[`src/dqn_agent.py`](file:///c:/Users/ASUS/Desktop/Machience%20learning%20project/src/dqn_agent.py)**
-   - Implements `DQNAgent` using a **3-Layer Multi-Layer Perceptron (`13 -> 48 -> 48 -> 5`)** with ReLU activations, a `10,000`-capacity **Experience Replay Buffer**, and a periodic **Target Network** to stabilize Bellman MSE loss updates.
-   - Includes a zero-dependency pure-Python neural network (`PureMLP`) synchronized with PyTorch (`TorchDQNNet`) so training and inference run seamlessly in any Python environment.
-   - Provides `explain_decision(state)` to output full priority rankings, Q-values, and dynamic green timers for the 3D UI.
+  `src/dqn_agent.py`                  Implements the DQN agent, replay
+                                      buffer, target network, and
+                                      decision explanation
 
-3. **[`src/q_learning_agent.py`](file:///c:/Users/ASUS/Desktop/Machience%20learning%20project/src/q_learning_agent.py)**
-   - Implements `QLearningAgent`, discretizing continuous vehicle counts into 4 congestion tiers (`Low: 0–3`, `Medium: 4–12`, `High: 13–22`, `Critical: >22`) and updating a tabular dictionary via the Bellman optimality equation.
+  `src/q_learning_agent.py`           Implements the Tabular Q-Learning
+                                      agent
 
-4. **[`src/baseline.py`](file:///c:/Users/ASUS/Desktop/Machience%20learning%20project/src/baseline.py)**
-   - Implements `FixedTimeController(fixed_green_sec=30)`, simulating the present municipal traffic system (`A=30s -> B=30s -> C=30s -> D=30s`) for benchmark comparison.
+  `src/baseline.py`                   Provides the 30-second fixed-time
+                                      baseline controller
 
-5. **[`src/vision_counter.py`](file:///c:/Users/ASUS/Desktop/Machience%20learning%20project/src/vision_counter.py)**
-   - Implements `TrafficVisionCounter`, managing the catalog of live traffic streams (`LIVE_TRAFFIC_STREAMS`), OpenCV `VideoCapture` stream sampling, and **Ultralytics YOLOv8 (`yolov8n.pt`)** vehicle & emergency detection.
+  `src/vision_counter.py`             Handles video frames and vehicle
+                                      detection pipeline
 
-6. **[`train.py`](file:///c:/Users/ASUS/Desktop/Machience%20learning%20project/train.py), [`evaluate.py`](file:///c:/Users/ASUS/Desktop/Machience%20learning%20project/evaluate.py) & [`plot_results.py`](file:///c:/Users/ASUS/Desktop/Machience%20learning%20project/plot_results.py)**
-   - `train.py`: Trains both `DQN` and `Tabular Q-Learning` across 60 episodes (`3,000` steps) covering rush-hour, `[30, 10, 20, 5]`, night blinker, and ambulance emergency scenarios.
-   - `evaluate.py`: Verifies the exact Problem Statement scenario, emergency preemption, and runs a 50-cycle head-to-head benchmark against the 30-second Fixed Timer.
-   - `plot_results.py`: Generates the 4 SVG/PNG comparison charts in `results/`.
+  `train.py`                          Trains the DQN and Tabular
+                                      Q-Learning agents
 
-7. **[`app.py`](file:///c:/Users/ASUS/Desktop/Machience%20learning%20project/app.py)**
-   - Lightweight multi-threaded Python HTTP & REST API server (`http://localhost:8000`) exposing `/api/state`, `/api/step`, `/api/preset`, `/api/update_counts`, and `/api/vision_analyze`.
+  `evaluate.py`                       Runs the example scenario and
+                                      benchmark evaluation
 
-8. **[`static/index.html`](file:///c:/Users/ASUS/Desktop/Machience%20learning%20project/static/index.html), [`static/style.css`](file:///c:/Users/ASUS/Desktop/Machience%20learning%20project/static/style.css) & [`static/app3d.js`](file:///c:/Users/ASUS/Desktop/Machience%20learning%20project/static/app3d.js)**
-   - Full-screen **3D Indian Road Junction Simulator** built with Three.js (`buildLofted3DBody` 10-vertex multi-section 3D automotive meshes, clearcoat paint, flush windshields, baked Indian grilles, and HSRP number plates).
-   - Features an **Expandable & Drag-Resizable 4-Camera Live CCTV Control Room Dock** (`CAM-A..D`) running real-time **TensorFlow.js `COCO-SSD` + RGB Pixel 108 Ambulance Detection**.
+  `plot_results.py`                   Generates benchmark charts
 
----
+  `app.py`                            Starts the Python web server and
+                                      API
 
-## 📈 6. Experimental Benchmark Summary
+  `static/app3d.js`                   Runs the Three.js simulator and
+                                      browser-side visual logic
+  -----------------------------------------------------------------------
 
-Evaluated over **50 consecutive decision cycles** starting from the Problem Statement state (`A=30, B=10, C=20, D=5`):
+------------------------------------------------------------------------
 
-| Metric | Present Fixed Timer (30s) | Tabular Q-Learning | Deep Q-Network (DQN) | Improvement |
-| :--- | :---: | :---: | :---: | :---: |
-| **Average Waiting Queue** | `18.64 vehicles` | **`10.10 vehicles`** | **`10.16 vehicles`** | **+45.8% Queue Reduction** |
-| **Average Waiting Delay** | `69.18 seconds` | **`33.38 seconds`** | **`36.01 seconds`** | **+51.8% Delay Reduction** |
-| **108 Ambulance Preemption** | Up to `90s` cycle wait | **Immediate (`0s` cycle wait)** | **Immediate (`0s` cycle wait)** | **100% Priority Override** |
-| **Night Low-Traffic Mode** | Fixed `30s` red stops | **Auto Yellow Blinker** | **Auto Yellow Blinker** | **Zero Wasted Stops** |
+## 🚀 Get started
 
----
+### Requirements
 
-## 🚀 7. Installation & How to Run
+-   Python **3.10 or newer**
+-   Google Chrome or Microsoft Edge
+-   Git
+-   Python packages listed in `requirements.txt` for backend/training
+    use
 
-### Option A: Instant 1-Click 3D Browser Mode (No Terminal Needed)
-Simply open **[`static/index.html`](file:///c:/Users/ASUS/Desktop/Machience%20learning%20project/static/index.html)** directly in Google Chrome or Microsoft Edge.
-- The 3D Indian Junction, live traffic streams, 108 Ambulance detector, and client-side RL engine run immediately!
+### Option 1 --- Open the 3D simulator
 
-### Option B: Full Python Backend + Training Pipeline
-```bash
-# 1. Clone the repository
+For a quick look, open `static/index.html` in a modern browser.
+
+> Some camera, video-stream, or browser API features may require a local
+> web server and appropriate browser permissions. Use Option 2 if you
+> want to run the Python-hosted simulator.
+
+### Option 2 --- Run the full Python workflow
+
+**1. Clone the repository**
+
+``` bash
 git clone https://github.com/Sharma-Vansh/Smart-Traffic-RL-3D-Simulator.git
 cd Smart-Traffic-RL-3D-Simulator
+```
 
-# 2. (Optional) Install Python dependencies
+**2. (Recommended) Create and activate a virtual environment**
+
+``` bash
+python -m venv .venv
+```
+
+Windows PowerShell:
+
+``` powershell
+.venv\Scripts\Activate.ps1
+```
+
+macOS / Linux:
+
+``` bash
+source .venv/bin/activate
+```
+
+**3. Install dependencies**
+
+``` bash
 pip install -r requirements.txt
+```
 
-# 3. Train both DQN and Tabular Q-Learning models (60 episodes)
+**4. Train both agents**
+
+``` bash
 python train.py --algo both --episodes 60
+```
 
-# 4. Run Problem Statement [A=30, B=10, C=20, D=5] & 50-Cycle Benchmark
+**5. Run the evaluation**
+
+``` bash
 python evaluate.py
+```
 
-# 5. Generate comparison charts in results/
+**6. Generate charts**
+
+``` bash
 python plot_results.py
+```
 
-# 6. Launch the 3D Simulator Web Server
+**7. Start the simulator server**
+
+``` bash
 python app.py
 ```
-Then open **[http://localhost:8000](http://localhost:8000)** in your browser.
 
----
+Then visit **http://localhost:8000** in your browser.
 
-## 🎓 Academic Credit
-Developed as an AI & Reinforcement Learning Engineering Project at **ITM University, Gwalior**.
-Questions, feedback, and pull requests are welcome!
+------------------------------------------------------------------------
+
+## 🔌 API endpoints
+
+The Python server exposes the following documented endpoints:
+
+  Endpoint                Purpose
+  ----------------------- -----------------------------------
+  `/api/state`            Read the current simulator state
+  `/api/step`             Advance the simulation / decision
+  `/api/preset`           Apply a traffic preset
+  `/api/update_counts`    Update vehicle counts
+  `/api/vision_analyze`   Run the vision-analysis route
+
+The server is documented to run locally at `http://localhost:8000`.
+
+------------------------------------------------------------------------
+
+## 🚨 Emergency priority & safety note
+
+The project includes a special 108 ambulance preemption path. Its
+documented vision pipeline combines vehicle detection with an RGB
+colour-signature classifier. When an ambulance is identified, the
+controller is designed to override normal RL scheduling and provide a
+green priority path.
+
+**Important:** this is an academic simulation and prototype. It is not
+certified for deployment on public roads. Real traffic-control
+deployment would require validated detection, fail-safe signal hardware,
+road-authority approval, extensive testing, and human-supervised safety
+procedures.
+
+------------------------------------------------------------------------
+
+## 🎓 Learning outcomes
+
+This project brings several engineering topics together:
+
+-   Reinforcement learning: state spaces, action spaces, rewards,
+    Q-values, and policy selection.
+-   Deep learning: neural-network-based Q-value approximation.
+-   Computer vision: video frames, object detection, and vehicle
+    counting.
+-   Backend development: Python server and API endpoints.
+-   Frontend / 3D development: JavaScript, Three.js, and WebGL.
+-   Experimentation: baseline comparison, evaluation metrics, and result
+    visualisation.
+
+------------------------------------------------------------------------
+
+## 🛣️ Possible future improvements
+
+-   Validate vehicle and ambulance detection on diverse real-world
+    Indian traffic footage.
+-   Add pedestrian crossings and protected turning phases.
+-   Test the controller across more junction layouts and traffic
+    distributions.
+-   Add model checkpointing and reproducible evaluation seeds.
+-   Improve camera calibration, occlusion handling, and multi-camera
+    tracking.
+-   Add a live dashboard for signal history, queue trends, and emergency
+    events.
+
+------------------------------------------------------------------------
+
+## 🤝 Contributing
+
+Suggestions, bug reports, and pull requests are welcome!
+
+1.  Fork the repository.
+2.  Create a feature branch: `git checkout -b feature/your-feature`.
+3.  Commit your changes: `git commit -m "Add your feature"`.
+4.  Push the branch: `git push origin feature/your-feature`.
+5.  Open a Pull Request with a clear description and screenshots where
+    useful.
+
+------------------------------------------------------------------------
+
+## 👨‍🎓 Academic project
+
+Developed as an **AI and Reinforcement Learning engineering project** at
+**ITM University, Gwalior**.
+
+If you find this project interesting, consider giving the repository a
+⭐ on GitHub. Feedback and suggestions are always welcome!
+
+::: {align="center"}
+**Smarter signals. Shorter waits. Faster emergency response.** 🚦
+:::
